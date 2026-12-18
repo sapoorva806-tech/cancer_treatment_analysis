@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>OncoInsight — Hodgkin Lymphoma Risk Prediction</title>
+    <meta name="description" content="Educational research platform for Hodgkin lymphoma risk estimation from self-reported symptoms." />
+    <link rel="canonical" href="./index.html" />
+</head>
+<body>
+<p>Loading OncoInsight…</p>
+<script>
+    // Land on the home page. If the visitor already holds a token,
+    // send them straight to their dashboard.
+    (function () {
+        var token = null;
+        try { token = localStorage.getItem("hodgkin_access_token"); } catch (e) {}
+
+        window.location.replace(
+            token ? "pages/dashboard.html" : "index.html"
+        );
+    })();
+</script>
+</body>
+</html>

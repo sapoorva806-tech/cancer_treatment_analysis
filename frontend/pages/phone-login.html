@@ -1,144 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Log in with Phone — Hodgkin Risk Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in with phone — OncoInsight</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/onco.css">
 </head>
-<body class="bg-slate-50 min-h-screen flex items-center justify-center px-4">
-<div class="max-w-md w-full bg-white rounded-2xl shadow-md p-8 border border-slate-200">
-    <h1 class="text-2xl font-semibold text-slate-800 mb-1">Log in with phone</h1>
-    <p class="text-slate-500 text-sm mb-6">We'll send a one-time code to verify your number.</p>
 
-    <!-- Step 1: enter phone number -->
-    <div id="phoneStep">
-        <label class="block text-sm font-medium text-slate-700 mb-1">Phone number</label>
-        <input type="tel" id="phoneNumber" placeholder="+1 555 123 4567" required
-               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4" />
+<body class="onco min-h-screen">
 
-        <div id="phoneError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4"></div>
+<div class="onco-bg"></div>
+<div class="onco-grid"></div>
 
-        <button id="sendOtpBtn"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-lg transition">
-            Send code
-        </button>
-    </div>
+<div class="onco-layer min-h-screen flex flex-col">
 
-    <!-- Step 2: enter OTP code -->
-    <div id="otpStep" class="hidden">
-        <p class="text-sm text-slate-600 mb-4">
-            A 6-digit code was sent to <span id="phoneDisplay" class="font-medium"></span>.
-            <br /><span class="text-xs text-slate-400">(Demo mode: check the backend terminal/console for the code — no real SMS is sent yet.)</span>
-        </p>
-
-        <label class="block text-sm font-medium text-slate-700 mb-1">Verification code</label>
-        <input type="text" id="otpCode" maxlength="6" inputmode="numeric" placeholder="123456" required
-               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4" />
-
-        <!-- Shown only if this phone number needs to register a new account -->
-        <div id="nameField" class="hidden mb-4">
-            <label class="block text-sm font-medium text-slate-700 mb-1">Full name</label>
-            <input type="text" id="fullName" minlength="2"
-                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <p class="text-xs text-slate-400 mt-1">First time signing in with this number — tell us your name.</p>
+    <header class="w-full">
+        <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+            <a href="../index.html" class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-400"></span>
+                <span class="text-white font-semibold text-sm">OncoInsight</span>
+            </a>
+            <p class="text-sm text-slate-400">
+                <a href="login.html" class="text-cyan-300 font-medium hover:text-cyan-200">Use email instead</a>
+            </p>
         </div>
+    </header>
 
-        <div id="otpError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4"></div>
+    <main class="flex-1 flex items-center justify-center px-5 py-8">
+        <section class="glass-panel rounded-2xl p-7 sm:p-8 w-full max-w-md">
+            <h1 class="text-xl font-semibold text-white mb-1">Log in with your phone</h1>
+            <p class="text-slate-400 text-sm mb-6">We will send a one-time code. New numbers get an account automatically.</p>
 
-        <button id="verifyOtpBtn"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-lg transition mb-2">
-            Verify & continue
-        </button>
-        <button id="backBtn" type="button"
-                class="w-full text-sm text-slate-500 hover:text-slate-700 py-2">
-            &larr; Use a different number
-        </button>
-    </div>
+            <!-- Step 1: request a code -->
+            <div id="stepPhone" class="space-y-4">
+                <div>
+                    <label class="field-label" for="phone">Phone number</label>
+                    <input type="tel" id="phone" class="field" placeholder="+91 98765 43210">
+                </div>
+                <div id="errorBox1" class="error-box hidden"></div>
+                <button type="button" id="requestBtn" class="btn-primary w-full py-2.5 rounded-lg text-sm">
+                    Send code
+                </button>
+            </div>
 
-    <p class="text-sm text-slate-500 mt-6 text-center">
-        Prefer email? <a href="login.html" class="text-indigo-600 font-medium">Log in with email</a>
-    </p>
+            <!-- Step 2: verify -->
+            <div id="stepCode" class="space-y-4 hidden">
+                <p class="text-xs text-slate-400">
+                    Code sent to <span id="phoneEcho" class="text-cyan-300"></span>
+                </p>
+                <div>
+                    <label class="field-label" for="code">One-time code</label>
+                    <input type="text" id="code" class="field" inputmode="numeric" placeholder="6-digit code">
+                </div>
+                <div>
+                    <label class="field-label" for="fullName">Full name <span class="text-slate-500">(new accounts only)</span></label>
+                    <input type="text" id="fullName" class="field" placeholder="Your name">
+                </div>
+                <div id="errorBox2" class="error-box hidden"></div>
+                <button type="button" id="verifyBtn" class="btn-primary w-full py-2.5 rounded-lg text-sm">
+                    Verify and log in
+                </button>
+                <button type="button" id="backBtn" class="w-full text-xs text-slate-400 hover:text-cyan-300 py-1">
+                    Use a different number
+                </button>
+            </div>
+
+            <p class="text-sm text-slate-400 mt-6 text-center">
+                Don't have an account?
+                <a href="register.html" class="text-cyan-300 font-medium hover:text-cyan-200">Register</a>
+            </p>
+        </section>
+    </main>
+
+    <footer class="w-full">
+        <p class="text-center text-xs text-slate-500 pb-6 px-5">
+            This platform is an educational/research tool and does not provide a medical diagnosis.
+        </p>
+    </footer>
+
 </div>
 
 <script src="../js/api.js"></script>
+
 <script>
-    const phoneStep = document.getElementById("phoneStep");
-    const otpStep = document.getElementById("otpStep");
-    const phoneInput = document.getElementById("phoneNumber");
-    const phoneError = document.getElementById("phoneError");
-    const otpError = document.getElementById("otpError");
-    const nameField = document.getElementById("nameField");
+document.addEventListener("DOMContentLoaded", function () {
 
-    let currentPhone = "";
+    const stepPhone = document.getElementById("stepPhone");
+    const stepCode  = document.getElementById("stepCode");
+    const errorBox1 = document.getElementById("errorBox1");
+    const errorBox2 = document.getElementById("errorBox2");
+    const requestBtn = document.getElementById("requestBtn");
+    const verifyBtn  = document.getElementById("verifyBtn");
 
-    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
-      phoneError.classList.add("hidden");
-      const phone = phoneInput.value.trim();
+    let phoneNumber = "";
 
-      if (!phone || phone.length < 8) {
-        phoneError.textContent = "Please enter a valid phone number.";
-        phoneError.classList.remove("hidden");
-        return;
-      }
+    requestBtn.addEventListener("click", async function () {
+        errorBox1.classList.add("hidden");
 
-      const btn = document.getElementById("sendOtpBtn");
-      btn.disabled = true;
-      btn.textContent = "Sending...";
+        const raw = document.getElementById("phone").value.trim();
+        // Normalise to E.164: strip spaces, dashes and brackets, keep a leading +.
+        let normalised = raw.replace(/[\s()\-]/g, "");
+        if (normalised && normalised[0] !== "+") normalised = "+" + normalised.replace(/^\+/, "");
 
-      try {
-        await requestOtp(phone);
-        currentPhone = phone;
-        document.getElementById("phoneDisplay").textContent = phone;
-        phoneStep.classList.add("hidden");
-        otpStep.classList.remove("hidden");
-      } catch (err) {
-        phoneError.textContent = err.message;
-        phoneError.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send code";
-      }
-    });
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      otpError.classList.add("hidden");
-      const code = document.getElementById("otpCode").value.trim();
-      const fullName = document.getElementById("fullName").value.trim();
-
-      if (code.length !== 6) {
-        otpError.textContent = "Enter the 6-digit code.";
-        otpError.classList.remove("hidden");
-        return;
-      }
-
-      const btn = document.getElementById("verifyOtpBtn");
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-
-      try {
-        await verifyOtp(currentPhone, code, fullName);
-        window.location.href = "dashboard.html";
-      } catch (err) {
-        otpError.textContent = err.message;
-        otpError.classList.remove("hidden");
-
-        // If it's a new number, the backend requires a name — reveal that field
-        if (err.message.includes("full_name")) {
-          nameField.classList.remove("hidden");
-          otpError.textContent = "First time here — please also enter your name above.";
+        if (!/^\+[1-9]\d{7,14}$/.test(normalised)) {
+            errorBox1.textContent = "Enter a valid phone number in international format, e.g. +919876543210.";
+            errorBox1.classList.remove("hidden");
+            return;
         }
-        btn.disabled = false;
-        btn.textContent = "Verify & continue";
-      }
+
+        requestBtn.disabled = true;
+        requestBtn.textContent = "Sending...";
+
+        try {
+            await requestOtp(normalised);
+            phoneNumber = normalised;
+            document.getElementById("phoneEcho").textContent = normalised;
+            stepPhone.classList.add("hidden");
+            stepCode.classList.remove("hidden");
+        } catch (err) {
+            errorBox1.textContent = err.message;
+            errorBox1.classList.remove("hidden");
+        } finally {
+            requestBtn.disabled = false;
+            requestBtn.textContent = "Send code";
+        }
     });
 
-    document.getElementById("backBtn").addEventListener("click", () => {
-      otpStep.classList.add("hidden");
-      phoneStep.classList.remove("hidden");
-      document.getElementById("otpCode").value = "";
-      nameField.classList.add("hidden");
+    verifyBtn.addEventListener("click", async function () {
+        errorBox2.classList.add("hidden");
+
+        const code = document.getElementById("code").value.trim();
+        const fullName = document.getElementById("fullName").value.trim();
+
+        if (!code) {
+            errorBox2.textContent = "Enter the code we sent you.";
+            errorBox2.classList.remove("hidden");
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.textContent = "Verifying...";
+
+        try {
+            await verifyOtp(phoneNumber, code, fullName || null);
+            window.location.href = "dashboard.html";
+        } catch (err) {
+            errorBox2.textContent = err.message;
+            errorBox2.classList.remove("hidden");
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = "Verify and log in";
+        }
     });
+
+    document.getElementById("backBtn").addEventListener("click", function () {
+        stepCode.classList.add("hidden");
+        stepPhone.classList.remove("hidden");
+    });
+
+});
 </script>
+
 </body>
 </html>
