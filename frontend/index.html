@@ -1,11 +1,515 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=pages/register.html">
-    <title>Cancer Treatment Analysis</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OncoInsight — Hodgkin Lymphoma Risk Prediction &amp; Health Analytics</title>
+    <meta name="description" content="Educational research platform that estimates Hodgkin lymphoma risk from self-reported symptoms using a PyTorch neural network." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --ink:#070B16; --cyan:#22D3EE; --violet:#818CF8; --rose:#FB7185; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin:0; font-family:'Inter',system-ui,sans-serif;
+            background:var(--ink); color:#E6EAF5; overflow-x:hidden;
+        }
+        .font-display { font-family:'Fraunces',Georgia,serif; }
+        #cell-canvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.55; }
+        .aurora {
+            position:fixed; inset:0; z-index:0; pointer-events:none;
+            background:
+              radial-gradient(60% 45% at 15% 8%, rgba(34,211,238,.18), transparent 65%),
+              radial-gradient(55% 45% at 88% 12%, rgba(129,140,248,.20), transparent 62%),
+              radial-gradient(70% 60% at 50% 105%, rgba(251,113,133,.12), transparent 65%);
+        }
+        .grid-floor {
+            position:fixed; left:0; right:0; bottom:0; height:45vh; z-index:0; pointer-events:none;
+            background-image:
+              linear-gradient(rgba(129,140,248,.16) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(129,140,248,.16) 1px, transparent 1px);
+            background-size:64px 64px;
+            transform:perspective(420px) rotateX(62deg);
+            transform-origin:bottom center;
+            mask-image:linear-gradient(to top, #000 5%, transparent 85%);
+            -webkit-mask-image:linear-gradient(to top, #000 5%, transparent 85%);
+        }
+        .layer { position:relative; z-index:2; }
+        .glass {
+            background:linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+            border:1px solid rgba(255,255,255,.12);
+            backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        }
+        .glass-dark {
+            background:linear-gradient(160deg, rgba(13,20,37,.92), rgba(7,11,22,.78));
+            border:1px solid rgba(255,255,255,.08);
+            backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        }
+        .tilt {
+            transform-style:preserve-3d;
+            transition:transform .45s cubic-bezier(.2,.7,.3,1), box-shadow .45s ease;
+            will-change:transform;
+        }
+        .tilt-inner { transform:translateZ(38px); }
+        .reveal { opacity:0; transform:translateY(26px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.3,1); }
+        .reveal.in { opacity:1; transform:none; }
+        .glow-text {
+            background:linear-gradient(100deg,#67E8F9 0%,#A5B4FC 48%,#FDA4AF 100%);
+            -webkit-background-clip:text; background-clip:text; color:transparent;
+        }
+        .btn-primary {
+            background:linear-gradient(100deg,#22D3EE,#818CF8);
+            color:#050816; font-weight:600;
+            box-shadow:0 14px 40px -14px rgba(34,211,238,.75);
+            transition:transform .25s ease, box-shadow .25s ease;
+        }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow:0 22px 55px -16px rgba(34,211,238,.9); }
+        .orb { position:absolute; border-radius:50%; filter:blur(2px); animation:drift 16s ease-in-out infinite; }
+        @keyframes drift { 0%,100% { transform:translate3d(0,0,0) scale(1); } 50% { transform:translate3d(-18px,-26px,0) scale(1.06); } }
+        .nucleus-ring { animation:spin 22s linear infinite; transform-origin:center; }
+        .nucleus-ring.rev { animation-direction:reverse; animation-duration:30s; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .pulse-dot { animation:pulse 2.4s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity:.35; transform:scale(.9); } 50% { opacity:1; transform:scale(1.15); } }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation:none !important; transition:none !important; }
+            .reveal { opacity:1; transform:none; }
+        }
+    </style>
 </head>
 <body>
-<p>Redirecting...</p>
+
+<canvas id="cell-canvas"></canvas>
+<div class="aurora"></div>
+<div class="grid-floor"></div>
+
+<header class="layer sticky top-0 z-50">
+    <div class="glass-dark">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <a href="#top" class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-400 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#050816]" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>
+                    </svg>
+                </span>
+                <span class="leading-tight">
+                    <span class="block text-white font-semibold text-sm tracking-tight">OncoInsight</span>
+                    <span class="block text-[10px] uppercase tracking-[0.16em] text-cyan-300/70">Hodgkin Lymphoma</span>
+                </span>
+            </a>
+            <nav class="hidden md:flex items-center gap-8 text-sm text-slate-300">
+                <a href="#research" class="hover:text-white transition">Research</a>
+                <a href="#how" class="hover:text-white transition">How it works</a>
+                <a href="#stack" class="hover:text-white transition">Technology</a>
+                <a href="#safety" class="hover:text-white transition">Safety</a>
+            </nav>
+            <div class="flex items-center gap-2">
+                <a href="pages/login.html" class="text-sm font-medium text-slate-200 hover:text-white px-3.5 py-2 rounded-lg border border-white/15 hover:border-white/35 transition">Sign in</a>
+                <a href="pages/register.html" class="btn-primary text-sm px-4 py-2 rounded-lg">Register</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section id="top" class="layer relative max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20">
+    <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-14 items-center">
+        <div>
+            <span class="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-xs text-cyan-200 mb-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 pulse-dot"></span>
+                Educational research platform · PyTorch neural network
+            </span>
+            <h1 class="font-display text-[2.6rem] sm:text-6xl leading-[1.05] text-white mb-6">
+                Understand your <span class="glow-text italic">lymphoma risk</span> before it becomes a worry.
+            </h1>
+            <p class="text-slate-300/90 text-base sm:text-lg leading-relaxed max-w-xl mb-8">
+                OncoInsight reads the symptoms you report and estimates a Hodgkin lymphoma
+                risk score with a trained neural network — then shows you the trends, the
+                symptoms behind the number, and what to discuss with a doctor. Built as a
+                research project, not a diagnosis.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 mb-10">
+                <a href="pages/register.html" class="btn-primary px-6 py-3 rounded-xl text-sm">Get started free</a>
+                <a href="#research" class="glass px-6 py-3 rounded-xl text-sm text-white hover:border-cyan-300/50 transition">Explore the research</a>
+            </div>
+            <div class="grid grid-cols-3 gap-4 max-w-lg">
+                <div class="glass rounded-xl px-4 py-3">
+                    <p class="font-display text-2xl text-white">11</p>
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Symptoms analysed</p>
+                </div>
+                <div class="glass rounded-xl px-4 py-3">
+                    <p class="font-display text-2xl text-white">4</p>
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Severity levels</p>
+                </div>
+                <div class="glass rounded-xl px-4 py-3">
+                    <p class="font-display text-2xl text-white">0–100</p>
+                    <p class="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Risk scale</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative flex items-center justify-center min-h-[380px]" style="perspective:1100px">
+            <div id="cellScene" class="relative w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] tilt" style="transform:rotateX(8deg) rotateY(-14deg)">
+                <div class="absolute inset-0 rounded-full"
+                     style="background:radial-gradient(circle at 32% 28%, rgba(34,211,238,.42), rgba(34,211,238,.05) 55%, transparent 72%); border:1px solid rgba(34,211,238,.35); box-shadow:0 0 90px -10px rgba(34,211,238,.55), inset 0 0 70px rgba(34,211,238,.12);"></div>
+                <div class="absolute inset-[13%] rounded-full"
+                     style="background:radial-gradient(circle at 62% 66%, rgba(129,140,248,.38), transparent 68%); border:1px solid rgba(129,140,248,.4); box-shadow:inset 0 0 50px rgba(129,140,248,.22);"></div>
+                <div class="absolute inset-[34%] rounded-full flex items-center justify-center"
+                     style="background:radial-gradient(circle at 40% 35%, #F0ABFC, #818CF8 55%, #4338CA); box-shadow:0 0 60px rgba(129,140,248,.8);">
+                    <span class="font-display text-white text-xl">HL</span>
+                </div>
+                <svg class="nucleus-ring absolute inset-[-6%]" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="50" rx="48" ry="17" fill="none" stroke="rgba(34,211,238,.45)" stroke-width=".6"/>
+                </svg>
+                <svg class="nucleus-ring rev absolute inset-[-6%]" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="50" rx="17" ry="48" fill="none" stroke="rgba(251,113,133,.4)" stroke-width=".6"/>
+                </svg>
+                <span class="orb w-4 h-4" style="top:6%;left:14%;background:#22D3EE;box-shadow:0 0 22px #22D3EE"></span>
+                <span class="orb w-2.5 h-2.5" style="top:74%;left:6%;background:#FB7185;box-shadow:0 0 18px #FB7185;animation-delay:-3s"></span>
+                <span class="orb w-3 h-3" style="top:38%;left:88%;background:#A5B4FC;box-shadow:0 0 20px #A5B4FC;animation-delay:-6s"></span>
+                <span class="orb w-2 h-2" style="top:88%;left:62%;background:#67E8F9;box-shadow:0 0 16px #67E8F9;animation-delay:-9s"></span>
+            </div>
+            <div class="glass rounded-xl px-3.5 py-2 absolute top-6 -left-1 sm:left-2 text-xs text-white">
+                <span class="text-cyan-300 font-semibold">Risk model</span> · v1.0
+            </div>
+            <div class="glass rounded-xl px-3.5 py-2 absolute bottom-8 right-0 sm:right-2 text-xs text-white">
+                <span class="text-rose-300 font-semibold">Synthetic</span> training data
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="research" class="layer max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+    <div class="mb-12 reveal">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300 mb-3">The research</p>
+        <h2 class="font-display text-3xl sm:text-5xl text-white max-w-3xl leading-tight">Hodgkin lymphoma, in plain language</h2>
+        <p class="text-slate-400 mt-4 max-w-2xl leading-relaxed">
+            Hodgkin lymphoma is a cancer of the lymphatic system — part of the immune network that carries
+            fluid and white blood cells through the body. It is one of the most treatable lymphomas when
+            found early, which is exactly why symptom awareness matters.
+        </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+        <article class="tilt glass rounded-2xl p-6 reveal">
+            <div class="tilt-inner">
+                <div class="w-10 h-10 rounded-xl bg-cyan-400/15 border border-cyan-300/30 flex items-center justify-center mb-5">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path stroke-linecap="round" d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>
+                </div>
+                <h3 class="text-white font-semibold text-lg mb-2">What it is</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    A malignancy of B-lymphocytes that typically starts in lymph nodes — most often in the
+                    neck, armpit or chest — and can spread through the lymphatic network.
+                </p>
+            </div>
+        </article>
+        <article class="tilt glass rounded-2xl p-6 reveal">
+            <div class="tilt-inner">
+                <div class="w-10 h-10 rounded-xl bg-indigo-400/15 border border-indigo-300/30 flex items-center justify-center mb-5">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L2.5 17.5A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                </div>
+                <h3 class="text-white font-semibold text-lg mb-2">Symptoms we look at</h3>
+                <ul class="text-slate-400 text-sm leading-relaxed space-y-1">
+                    <li>· Painless swollen lymph nodes</li>
+                    <li>· Unexplained fever &amp; night sweats</li>
+                    <li>· Weight loss without trying</li>
+                    <li>· Persistent fatigue</li>
+                    <li>· Itching, cough, chest or abdominal discomfort</li>
+                </ul>
+            </div>
+        </article>
+        <article class="tilt glass rounded-2xl p-6 reveal">
+            <div class="tilt-inner">
+                <div class="w-10 h-10 rounded-xl bg-rose-400/15 border border-rose-300/30 flex items-center justify-center mb-5">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m0 6v4a2 2 0 002 2h4m6-18h4a2 2 0 012 2v4m0 6v4a2 2 0 01-2 2h-4M9 12h6"/></svg>
+                </div>
+                <h3 class="text-white font-semibold text-lg mb-2">Risk awareness</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Age distribution peaks in early adulthood and after 55. A family history, certain immune
+                    conditions and past Epstein–Barr infection are recognised associations. Awareness is not diagnosis.
+                </p>
+            </div>
+        </article>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-5 mt-6">
+        <div class="glass rounded-2xl p-6 reveal">
+            <p class="font-display text-3xl text-white mb-1">~90%</p>
+            <p class="text-sm text-slate-400">Five-year survival for early-stage Hodgkin lymphoma under standard treatment — reported in clinical literature.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 reveal">
+            <p class="font-display text-3xl text-white mb-1">Bimodal</p>
+            <p class="text-sm text-slate-400">Age distribution: a peak in young adults and a second peak in later life.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 reveal">
+            <p class="font-display text-3xl text-white mb-1">Lymphatic</p>
+            <p class="text-sm text-slate-400">Spread follows lymphatic pathways, which is why nodal symptoms matter most in screening.</p>
+        </div>
+    </div>
+
+    <p class="text-xs text-slate-500 mt-6 max-w-3xl leading-relaxed">
+        Figures above are general clinical background, not outputs of this platform. OncoInsight's own model
+        is trained on synthetic data for pipeline demonstration and carries no medical validity.
+    </p>
+</section>
+
+<section id="how" class="layer max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+    <div class="mb-12 reveal">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300 mb-3">The pipeline</p>
+        <h2 class="font-display text-3xl sm:text-5xl text-white">How OncoInsight works</h2>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-5">
+        <div class="tilt glass rounded-2xl p-6 reveal relative">
+            <span class="font-display text-5xl text-white/10 absolute top-4 right-5">01</span>
+            <div class="tilt-inner">
+                <h3 class="text-white font-semibold mb-2">Create an account</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Register with email, or sign in with a phone OTP. Your assessments stay tied to your account.</p>
+            </div>
+        </div>
+        <div class="tilt glass rounded-2xl p-6 reveal relative">
+            <span class="font-display text-5xl text-white/10 absolute top-4 right-5">02</span>
+            <div class="tilt-inner">
+                <h3 class="text-white font-semibold mb-2">Answer symptom questions</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">A 12-step guided questionnaire covering age and 11 symptoms, each rated from not present to severe.</p>
+            </div>
+        </div>
+        <div class="tilt glass rounded-2xl p-6 reveal relative">
+            <span class="font-display text-5xl text-white/10 absolute top-4 right-5">03</span>
+            <div class="tilt-inner">
+                <h3 class="text-white font-semibold mb-2">Neural network scores it</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Encoded features go to a PyTorch model served through a FastAPI endpoint, returning a 0–100 risk percentage.</p>
+            </div>
+        </div>
+        <div class="tilt glass rounded-2xl p-6 reveal relative">
+            <span class="font-display text-5xl text-white/10 absolute top-4 right-5">04</span>
+            <div class="tilt-inner">
+                <h3 class="text-white font-semibold mb-2">Track and review</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">Every assessment is stored. History and analytics charts show how your reported risk moves over time.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass rounded-2xl mt-8 p-6 sm:p-8 reveal">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <span class="px-3 py-1.5 rounded-lg bg-cyan-400/15 border border-cyan-300/30 text-cyan-200">Symptom input</span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-200">Feature encoding</span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-200">PyTorch inference</span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-200">Risk percentage</span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-200">Result &amp; history</span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg bg-indigo-400/15 border border-indigo-300/30 text-indigo-200">Analytics dashboard</span>
+        </div>
+    </div>
+</section>
+
+<section id="stack" class="layer max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
+    <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-12 items-start">
+        <div class="reveal">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300 mb-3">Under the hood</p>
+            <h2 class="font-display text-3xl sm:text-5xl text-white leading-tight mb-5">A full-stack research build</h2>
+            <p class="text-slate-400 leading-relaxed">
+                Everything runs from a containerised stack: a static frontend, a typed Python API, a relational
+                database with migrations, and a trained model artifact loaded at inference time.
+            </p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 reveal">
+                <p class="text-white font-semibold mb-1.5">Frontend</p>
+                <p class="text-slate-400 text-sm">HTML5 · Tailwind CSS · vanilla JavaScript · Chart.js</p>
+            </div>
+            <div class="glass rounded-2xl p-5 reveal">
+                <p class="text-white font-semibold mb-1.5">Backend</p>
+                <p class="text-slate-400 text-sm">Python · FastAPI · SQLAlchemy · Pydantic · JWT auth</p>
+            </div>
+            <div class="glass rounded-2xl p-5 reveal">
+                <p class="text-white font-semibold mb-1.5">Machine learning</p>
+                <p class="text-slate-400 text-sm">PyTorch · scikit-learn · pandas · NumPy</p>
+            </div>
+            <div class="glass rounded-2xl p-5 reveal">
+                <p class="text-white font-semibold mb-1.5">Data &amp; delivery</p>
+                <p class="text-slate-400 text-sm">PostgreSQL · Alembic migrations · Docker Compose · pytest</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="safety" class="layer max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:pb-24">
+    <div class="glass-dark rounded-3xl p-7 sm:p-12 reveal">
+        <div class="grid lg:grid-cols-[.35fr_.65fr] gap-8 items-start">
+            <div>
+                <div class="w-11 h-11 rounded-xl bg-rose-400/15 border border-rose-300/30 flex items-center justify-center mb-4">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L2.5 17.5A2 2 0 004.2 20.5h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl text-white">Read this before you use it</h2>
+            </div>
+            <div class="space-y-4 text-slate-300/90 text-sm leading-relaxed">
+                <p>OncoInsight is an <strong class="text-white">educational and research project</strong>. It does not diagnose disease, and its output is not a medical result.</p>
+                <p>The bundled model is trained on <strong class="text-white">synthetic data</strong> to demonstrate the end-to-end pipeline. It has no clinical validity, and no prediction or metric from this platform should be treated as meaningful.</p>
+                <p>If you have persistent symptoms — a lump, unexplained fever, night sweats or weight loss — please speak to a qualified clinician. Do not delay care because of anything shown here.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-16 reveal">
+        <h2 class="font-display text-3xl sm:text-5xl text-white mb-4">Start a risk assessment</h2>
+        <p class="text-slate-400 mb-8 max-w-xl mx-auto">Free to use, takes about two minutes, and keeps a history you can review later.</p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="pages/register.html" class="btn-primary px-7 py-3.5 rounded-xl text-sm">Create an account</a>
+            <a href="pages/login.html" class="glass px-7 py-3.5 rounded-xl text-sm text-white hover:border-cyan-300/50 transition">I already have one</a>
+        </div>
+    </div>
+</section>
+
+<footer class="layer border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-400"></span>
+            <span class="text-sm text-slate-400">OncoInsight · Hodgkin Lymphoma Risk Prediction &amp; Health Analytics Platform</span>
+        </div>
+        <p class="text-xs text-slate-500">College project · Not a medical device · No diagnosis provided</p>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    document.querySelectorAll('.tilt').forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+            var r = card.getBoundingClientRect();
+            var px = (e.clientX - r.left) / r.width - 0.5;
+            var py = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = 'perspective(900px) rotateY(' + (px * 9).toFixed(2) +
+                'deg) rotateX(' + (-py * 9).toFixed(2) + 'deg) translateZ(6px)';
+        });
+        card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    });
+
+    var scene = document.getElementById('cellScene');
+    if (scene) {
+        window.addEventListener('mousemove', function (e) {
+            var px = e.clientX / window.innerWidth - 0.5;
+            var py = e.clientY / window.innerHeight - 0.5;
+            scene.style.transform = 'rotateX(' + (8 - py * 12).toFixed(2) +
+                'deg) rotateY(' + (-14 + px * 18).toFixed(2) + 'deg)';
+        });
+    }
+})();
+
+(function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+        items.forEach(function (i) { i.classList.add('in'); });
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(function (i) { io.observe(i); });
+})();
+
+(function () {
+    var canvas = document.getElementById('cell-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = 0, H = 0, dpr = 1, nodes = [], raf = null;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = canvas.width = Math.floor(window.innerWidth * dpr);
+        H = canvas.height = Math.floor(window.innerHeight * dpr);
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        build();
+    }
+
+    function build() {
+        var count = Math.round(Math.min(90, Math.max(34, (W * H) / (dpr * dpr) / 26000)));
+        nodes = [];
+        for (var i = 0; i < count; i++) {
+            nodes.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                z: 0.35 + Math.random() * 0.65,
+                vx: (Math.random() - 0.5) * 0.28 * dpr,
+                vy: (Math.random() - 0.5) * 0.28 * dpr,
+                r: (1.1 + Math.random() * 2.4) * dpr,
+                hue: Math.random() < 0.72 ? 189 : (Math.random() < 0.5 ? 239 : 349)
+            });
+        }
+    }
+
+    function frame() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (var i = 0; i < nodes.length; i++) {
+            for (var j = i + 1; j < nodes.length; j++) {
+                var a = nodes[i], b = nodes[j];
+                var dx = a.x - b.x, dy = a.y - b.y;
+                var d2 = dx * dx + dy * dy;
+                var maxD = 150 * dpr;
+                if (d2 < maxD * maxD) {
+                    var alpha = (1 - Math.sqrt(d2) / maxD) * 0.16 * Math.min(a.z, b.z);
+                    ctx.strokeStyle = 'rgba(129,140,248,' + alpha.toFixed(3) + ')';
+                    ctx.lineWidth = 0.7 * dpr;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        nodes.forEach(function (n) {
+            n.x += n.vx * n.z;
+            n.y += n.vy * n.z;
+            if (n.x < -20) n.x = W + 20;
+            if (n.x > W + 20) n.x = -20;
+            if (n.y < -20) n.y = H + 20;
+            if (n.y > H + 20) n.y = -20;
+
+            var grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5);
+            grad.addColorStop(0, 'hsla(' + n.hue + ',90%,72%,' + (0.55 * n.z).toFixed(2) + ')');
+            grad.addColorStop(1, 'hsla(' + n.hue + ',90%,60%,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r * 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'hsla(' + n.hue + ',95%,84%,' + (0.85 * n.z).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        raf = requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    if (reduced) { frame(); cancelAnimationFrame(raf); return; }
+    frame();
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { cancelAnimationFrame(raf); }
+        else { raf = requestAnimationFrame(frame); }
+    });
+})();
+</script>
+
 </body>
 </html>
