@@ -106,7 +106,7 @@
                 <a href="#stack" class="hover:text-white transition">Technology</a>
                 <a href="#safety" class="hover:text-white transition">Safety</a>
             </nav>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2" id="navActions">
                 <a href="pages/login.html" class="text-sm font-medium text-slate-200 hover:text-white px-3.5 py-2 rounded-lg border border-white/15 hover:border-white/35 transition">Sign in</a>
                 <a href="pages/register.html" class="btn-primary text-sm px-4 py-2 rounded-lg">Register</a>
             </div>
@@ -279,7 +279,7 @@
         <div class="tilt glass rounded-2xl p-6 reveal relative">
             <span class="font-display text-5xl text-white/10 absolute top-4 right-5">03</span>
             <div class="tilt-inner">
-                <h3 class="text-white font-semibold mb-2">Neural network scores it</h3>
+                <h3 class="text-white font-semibold text-sm sm:text-base mb-2">Neural network scores it</h3>
                 <p class="text-slate-400 text-sm leading-relaxed">Encoded features go to a PyTorch model served through a FastAPI endpoint, returning a 0–100 risk percentage.</p>
             </div>
         </div>
@@ -373,11 +373,13 @@
             <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-400"></span>
             <span class="text-sm text-slate-400">OncoInsight · Hodgkin Lymphoma Risk Prediction &amp; Health Analytics Platform</span>
         </div>
-        <p class="text-xs text-slate-500">College project · Not a medical device · No diagnosis provided</p>
+        <p class="text-xs text-slate-500">Not a medical device · No diagnosis provided</p>
     </div>
 </footer>
 
+<script src="js/config.js"></script>
 <script>
+/* ---------------- 3D tilt ---------------- */
 (function () {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
@@ -404,6 +406,7 @@
     }
 })();
 
+/* ---------------- scroll reveal ---------------- */
 (function () {
     var items = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -418,6 +421,7 @@
     items.forEach(function (i) { io.observe(i); });
 })();
 
+/* ---------------- 3D particle field ---------------- */
 (function () {
     var canvas = document.getElementById('cell-canvas');
     if (!canvas) return;
@@ -508,6 +512,19 @@
         if (document.hidden) { cancelAnimationFrame(raf); }
         else { raf = requestAnimationFrame(frame); }
     });
+})();
+
+/* ---------------- swap the nav buttons when already signed in ---------------- */
+(function () {
+    var token = null;
+    try { token = localStorage.getItem("hodgkin_access_token"); } catch (e) {}
+    if (!token) return;
+
+    var actions = document.getElementById("navActions");
+    if (!actions) return;
+
+    actions.innerHTML =
+        '<a href="pages/dashboard.html" class="btn-primary text-sm px-4 py-2 rounded-lg">Go to dashboard</a>';
 })();
 </script>
 
