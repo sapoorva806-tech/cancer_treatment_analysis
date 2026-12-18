@@ -40,7 +40,7 @@ const API_BASE =
   (window.location.hostname === "localhost" ||
    window.location.hostname === "127.0.0.1"
     ? "http://localhost:8000/api"
-    : "https://hodgkin-risk-api.onrender.com/api");
+    : "https://hodgkin-api-v3.onrender.com/api");
 
 const TOKEN_KEY = "hodgkin_access_token";
 
