@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
@@ -64,6 +64,14 @@ def health_check():
     }
 
 
+# Uptime monitors commonly probe with HEAD. FastAPI answers only the methods a
+# route declares, so without this the probe gets a 405 and the service looks
+# down. Declaring HEAD keeps the free-tier instance warm.
+@app.head("/api/health", tags=["system"], include_in_schema=False)
+def health_check_head():
+    return Response(status_code=200)
+
+
 @app.get("/", tags=["system"])
 def root():
     return {
@@ -76,3 +84,8 @@ def root():
             "substitute for professional medical advice or diagnostic testing."
         ),
     }
+
+
+@app.head("/", tags=["system"], include_in_schema=False)
+def root_head():
+    return Response(status_code=200)
