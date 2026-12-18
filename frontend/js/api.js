@@ -1,4 +1,40 @@
 
+/*
+ * OncoInsight API client.
+ *
+ * API_BASE resolution order:
+ *   1. window.APP_CONFIG.API_BASE  (set by js/config.js)
+ *   2. localhost / 127.0.0.1       -> http://localhost:8000/api
+ *   3. otherwise                   -> the deployed Render backend
+ *
+ * config.js is injected synchronously below if a page forgot to include it,
+ * so the deployed API base is used even on pages that only load api.js.
+ */
+
+(function ensureConfigLoaded() {
+  if (window.APP_CONFIG && window.APP_CONFIG.API_BASE) return;
+  if (typeof document === "undefined") return;
+
+  var src = "../js/config.js";
+  // Work out the right relative prefix from this script's own URL, which
+  // points at js/api.js from any page depth.
+  var own = document.currentScript && document.currentScript.src;
+  if (own) {
+    src = own.replace(/api\.js(\?.*)?$/, "config.js");
+  }
+
+  try {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", src, false);   // synchronous on purpose: runs before API_BASE
+    xhr.send(null);
+    if (xhr.status === 200 || xhr.status === 0) {
+      (new Function(xhr.responseText))();
+    }
+  } catch (e) {
+    // A missing config.js is not fatal — the fallback chain below handles it.
+  }
+})();
+
 const API_BASE =
   (window.APP_CONFIG && window.APP_CONFIG.API_BASE) ||
   (window.location.hostname === "localhost" ||
