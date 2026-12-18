@@ -1,90 +1,110 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log in — Hodgkin Risk Platform</title>
+    <title>Log in — OncoInsight</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/onco.css">
 </head>
 
-<body class="bg-slate-50 min-h-screen flex items-center justify-center px-4">
+<body class="onco min-h-screen">
 
-<div class="max-w-md w-full bg-white rounded-2xl shadow-md p-8 border border-slate-200">
+<div class="onco-bg"></div>
+<div class="onco-grid"></div>
 
-    <h1 class="text-2xl font-semibold text-slate-800 mb-1">
-        Welcome back
-    </h1>
+<div class="onco-layer min-h-screen flex flex-col">
 
-    <p class="text-slate-500 text-sm mb-6">
-        Log in to view your assessments and risk history.
-    </p>
-
-    <form id="loginForm" class="space-y-4">
-
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">
-                Email
-            </label>
-
-            <input
-                type="email"
-                id="email"
-                required
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
+    <header class="w-full">
+        <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+            <a href="../index.html" class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-400"></span>
+                <span class="text-white font-semibold text-sm">OncoInsight</span>
+            </a>
+            <p class="text-sm text-slate-400">
+                New here?
+                <a href="register.html" class="text-cyan-300 font-medium hover:text-cyan-200">Register</a>
+            </p>
         </div>
+    </header>
 
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">
-                Password
-            </label>
+    <main class="flex-1 flex items-center justify-center px-5 py-8">
+        <div class="grid lg:grid-cols-2 gap-10 items-center max-w-5xl w-full">
 
-            <div class="relative">
-                <input
-                    type="password"
-                    id="password"
-                    required
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
+            <section class="hidden lg:block">
+                <span class="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-xs text-cyan-200 mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    Secure JWT session
+                </span>
+                <h1 class="font-display text-4xl leading-tight text-white mb-5">
+                    Welcome back to your risk history.
+                </h1>
+                <p class="text-slate-400 leading-relaxed mb-8 max-w-md">
+                    Sign in to run a new symptom assessment, review past results, and
+                    watch your reported risk score move over time.
+                </p>
 
-                <button
-                    type="button"
-                    id="togglePassword"
-                    class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400"
-                >
-                    <span id="eyeIcon">Show</span>
-                </button>
-            </div>
+                <div class="relative w-28 h-28 onco-badge-3d">
+                    <div class="absolute inset-0 rounded-full"
+                         style="background:radial-gradient(circle at 32% 28%, rgba(129,140,248,.45), transparent 68%); border:1px solid rgba(129,140,248,.4); box-shadow:0 0 50px -8px rgba(129,140,248,.6);"></div>
+                    <div class="absolute inset-[30%] rounded-full"
+                         style="background:radial-gradient(circle at 40% 35%, #F0ABFC, #818CF8 55%, #4338CA); box-shadow:0 0 34px rgba(129,140,248,.85);"></div>
+                </div>
+            </section>
+
+            <section class="glass-panel rounded-2xl p-7 sm:p-8 w-full">
+                <h2 class="text-xl font-semibold text-white mb-1">Welcome back</h2>
+                <p class="text-slate-400 text-sm mb-6">Log in to view your assessments and risk history.</p>
+
+                <form id="loginForm" class="space-y-4">
+
+                    <div>
+                        <label class="field-label" for="email">Email</label>
+                        <input type="email" id="email" required class="field" placeholder="you@example.com">
+                    </div>
+
+                    <div>
+                        <label class="field-label" for="password">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" required class="field pr-16" placeholder="Your password">
+                            <button type="button" id="togglePassword"
+                                    class="absolute inset-y-0 right-0 flex items-center px-3 text-xs text-slate-400 hover:text-cyan-300">
+                                <span id="eyeIcon">Show</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="errorBox" class="error-box hidden"></div>
+
+                    <button type="submit" id="submitBtn" class="btn-primary w-full py-2.5 rounded-lg text-sm">
+                        Log in
+                    </button>
+
+                </form>
+
+                <p class="text-sm text-slate-400 mt-5 text-center">
+                    <a href="phone-login.html" class="text-cyan-300 font-medium hover:text-cyan-200">
+                        Log in with phone instead →
+                    </a>
+                </p>
+
+                <p class="text-sm text-slate-400 mt-2 text-center">
+                    Don't have an account?
+                    <a href="register.html" class="text-cyan-300 font-medium hover:text-cyan-200">Register</a>
+                </p>
+            </section>
+
         </div>
+    </main>
 
-        <div
-            id="errorBox"
-            class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
-        ></div>
-
-        <button
-            type="submit"
-            id="submitBtn"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-lg transition"
-        >
-            Log in
-        </button>
-
-    </form>
-
-    <p class="text-sm text-slate-500 mt-4 text-center">
-        <a href="phone-login.html" class="text-indigo-600 font-medium">
-            Log in with phone instead →
-        </a>
-    </p>
-
-    <p class="text-sm text-slate-500 mt-2 text-center">
-        Don't have an account?
-        <a href="register.html" class="text-indigo-600 font-medium">
-            Register
-        </a>
-    </p>
+    <footer class="w-full">
+        <p class="text-center text-xs text-slate-500 pb-6 px-5">
+            This platform is an educational/research tool and does not provide a medical diagnosis.
+        </p>
+    </footer>
 
 </div>
 
@@ -101,10 +121,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     toggleBtn.addEventListener("click", function () {
         const hidden = passwordInput.type === "password";
-
         passwordInput.type = hidden ? "text" : "password";
-        document.getElementById("eyeIcon").textContent =
-            hidden ? "Hide" : "Show";
+        document.getElementById("eyeIcon").textContent = hidden ? "Hide" : "Show";
     });
 
     form.addEventListener("submit", async function (e) {
@@ -121,14 +139,19 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             if (typeof window.loginUser !== "function") {
-                throw new Error(
-                    "Authentication script failed to load. Check api.js path."
-                );
+                throw new Error("Authentication script failed to load. Check api.js path.");
             }
 
             await window.loginUser(email, password);
 
-            window.location.href = "dashboard.html";
+            // Send the user back where they were headed, else the dashboard.
+            const params = new URLSearchParams(window.location.search);
+            const next = params.get("next");
+            const safe = next && !/^https?:|^\/\//i.test(next) && !next.includes("..")
+                ? next
+                : "dashboard.html";
+
+            window.location.href = safe;
 
         } catch (err) {
 

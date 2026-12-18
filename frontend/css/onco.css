@@ -1,0 +1,131 @@
+/* OncoInsight — auth pages + shared app shell styling.
+   Loaded by login.html, register.html, phone-login.html, dashboard.html
+   and the inner app pages. Keeps the landing page's visual language
+   (deep navy, cyan→indigo gradient, glass panels) across the whole app. */
+
+:root {
+    --ink: #070B16;
+    --cyan: #22D3EE;
+    --violet: #818CF8;
+}
+
+body.onco {
+    background: var(--ink);
+    color: #E6EAF5;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.onco-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(55% 42% at 12% 6%, rgba(34, 211, 238, .20), transparent 65%),
+        radial-gradient(50% 42% at 90% 10%, rgba(129, 140, 248, .22), transparent 62%),
+        radial-gradient(65% 55% at 50% 108%, rgba(251, 113, 133, .13), transparent 66%);
+}
+
+.onco-grid {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40vh;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(129, 140, 248, .15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(129, 140, 248, .15) 1px, transparent 1px);
+    background-size: 62px 62px;
+    transform: perspective(420px) rotateX(62deg);
+    transform-origin: bottom center;
+    mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 85%);
+}
+
+.onco-layer { position: relative; z-index: 2; }
+
+.glass {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+    border: 1px solid rgba(255, 255, 255, .12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-panel {
+    background: linear-gradient(160deg, rgba(16, 24, 44, .96), rgba(9, 13, 26, .92));
+    border: 1px solid rgba(255, 255, 255, .10);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .95);
+}
+
+.btn-primary {
+    background: linear-gradient(100deg, #22D3EE, #818CF8);
+    color: #050816;
+    font-weight: 600;
+    box-shadow: 0 14px 40px -14px rgba(34, 211, 238, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 22px 55px -16px rgba(34, 211, 238, .9); }
+.btn-primary:disabled { opacity: .6; transform: none; box-shadow: none; }
+
+.field {
+    width: 100%;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: .65rem;
+    padding: .6rem .8rem;
+    font-size: .875rem;
+    color: #F1F5FF;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.field::placeholder { color: rgba(226, 232, 240, .42); }
+
+.field:focus {
+    border-color: rgba(34, 211, 238, .75);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, .18);
+}
+
+.field option { background: #0D1425; color: #E6EAF5; }
+
+.field-label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: rgba(203, 213, 225, .9);
+    margin-bottom: .35rem;
+}
+
+.error-box {
+    font-size: .8rem;
+    color: #FECDD3;
+    background: rgba(251, 113, 133, .12);
+    border: 1px solid rgba(251, 113, 133, .35);
+    border-radius: .65rem;
+    padding: .55rem .8rem;
+}
+
+.onco-stat {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .025));
+    border: 1px solid rgba(255, 255, 255, .11);
+    border-radius: 1rem;
+}
+
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+
+.onco-badge-3d { animation: floaty 7s ease-in-out infinite; }
+
+@keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}

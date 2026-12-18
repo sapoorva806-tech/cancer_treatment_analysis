@@ -3,132 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register — Hodgkin Risk Platform</title>
+    <title>Register — OncoInsight</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/onco.css">
 </head>
 
-<body class="bg-slate-50 min-h-screen flex items-center justify-center px-4">
+<body class="onco min-h-screen">
 
-<div class="max-w-md w-full bg-white rounded-2xl shadow-md p-8 border border-slate-200">
+<div class="onco-bg"></div>
+<div class="onco-grid"></div>
 
-    <h1 class="text-2xl font-semibold text-slate-800 mb-1">
-        Create an account
-    </h1>
+<div class="onco-layer min-h-screen flex flex-col">
 
-    <p class="text-slate-500 text-sm mb-6">
-        Educational/research platform — not a diagnostic tool.
-    </p>
-
-    <form id="registerForm" class="space-y-4">
-
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">
-                Full name
-            </label>
-
-            <input
-                type="text"
-                id="full_name"
-                required
-                minlength="2"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-        </div>
-
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">
-                Email
-            </label>
-
-            <input
-                type="email"
-                id="email"
-                required
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-        </div>
-
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">
-                Password
-            </label>
-
-            <div class="relative">
-                <input
-                    type="password"
-                    id="password"
-                    required
-                    minlength="8"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-
-                <button
-                    type="button"
-                    id="togglePassword"
-                    class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400"
-                >
-                    <span id="eyeIcon">Show</span>
-                </button>
-            </div>
-
-            <p class="text-xs text-slate-400 mt-1">
-                At least 8 characters, with one letter and one digit.
+    <header class="w-full">
+        <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+            <a href="../index.html" class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-400"></span>
+                <span class="text-white font-semibold text-sm">OncoInsight</span>
+            </a>
+            <p class="text-sm text-slate-400">
+                Already registered?
+                <a href="login.html" class="text-cyan-300 font-medium hover:text-cyan-200">Sign in</a>
             </p>
         </div>
+    </header>
 
-        <div class="grid grid-cols-2 gap-3">
+    <main class="flex-1 flex items-center justify-center px-5 py-8">
+        <div class="grid lg:grid-cols-2 gap-10 items-center max-w-5xl w-full">
 
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">
-                    Date of birth
-                </label>
+            <section class="hidden lg:block">
+                <span class="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-xs text-cyan-200 mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    Educational research platform
+                </span>
+                <h1 class="font-display text-4xl leading-tight text-white mb-5">
+                    Create your account and start a risk assessment.
+                </h1>
+                <p class="text-slate-400 leading-relaxed mb-8 max-w-md">
+                    Twelve guided questions, one model-estimated risk score, and a history
+                    that shows how your reported symptoms change over time.
+                </p>
 
-                <input
-                    type="date"
-                    id="date_of_birth"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-            </div>
+                <ul class="space-y-3 text-sm text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span>
+                        Symptom questionnaire with severity levels
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                        PyTorch risk model behind a FastAPI service
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
+                        History and analytics charts per account
+                    </li>
+                </ul>
 
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">
-                    Gender
-                </label>
+                <div class="mt-10 flex items-center gap-6">
+                    <div class="relative w-28 h-28 onco-badge-3d">
+                        <div class="absolute inset-0 rounded-full"
+                             style="background:radial-gradient(circle at 32% 28%, rgba(34,211,238,.45), transparent 68%); border:1px solid rgba(34,211,238,.4); box-shadow:0 0 50px -8px rgba(34,211,238,.6);"></div>
+                        <div class="absolute inset-[30%] rounded-full"
+                             style="background:radial-gradient(circle at 40% 35%, #F0ABFC, #818CF8 55%, #4338CA); box-shadow:0 0 34px rgba(129,140,248,.85);"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 max-w-[16rem] leading-relaxed">
+                        Not a diagnostic tool. Predictions are model-estimated probabilities
+                        only, trained on synthetic data for demonstration.
+                    </p>
+                </div>
+            </section>
 
-                <select
-                    id="gender"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                    <option value="">Prefer not to say</option>
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="OTHER">Other</option>
-                </select>
-            </div>
+            <section class="glass-panel rounded-2xl p-7 sm:p-8 w-full">
+                <h2 class="text-xl font-semibold text-white mb-1">Create an account</h2>
+                <p class="text-slate-400 text-sm mb-6">Educational/research platform — not a diagnostic tool.</p>
+
+                <form id="registerForm" class="space-y-4">
+
+                    <div>
+                        <label class="field-label" for="full_name">Full name</label>
+                        <input type="text" id="full_name" required minlength="2" class="field" placeholder="Your name">
+                    </div>
+
+                    <div>
+                        <label class="field-label" for="email">Email</label>
+                        <input type="email" id="email" required class="field" placeholder="you@example.com">
+                    </div>
+
+                    <div>
+                        <label class="field-label" for="password">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" required minlength="8" class="field pr-16" placeholder="At least 8 characters">
+                            <button type="button" id="togglePassword"
+                                    class="absolute inset-y-0 right-0 flex items-center px-3 text-xs text-slate-400 hover:text-cyan-300">
+                                <span id="eyeIcon">Show</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5">At least 8 characters, with one letter and one digit.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="field-label" for="date_of_birth">Date of birth</label>
+                            <input type="date" id="date_of_birth" class="field">
+                        </div>
+                        <div>
+                            <label class="field-label" for="gender">Gender</label>
+                            <select id="gender" class="field">
+                                <option value="">Prefer not to say</option>
+                                <option value="MALE">Male</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="errorBox" class="error-box hidden"></div>
+
+                    <button type="submit" id="submitBtn" class="btn-primary w-full py-2.5 rounded-lg text-sm">
+                        Create account
+                    </button>
+
+                </form>
+
+                <p class="text-sm text-slate-400 mt-6 text-center">
+                    Already have an account?
+                    <a href="login.html" class="text-cyan-300 font-medium hover:text-cyan-200">Log in</a>
+                </p>
+            </section>
 
         </div>
+    </main>
 
-        <div
-            id="errorBox"
-            class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
-        ></div>
-
-        <button
-            type="submit"
-            id="submitBtn"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-lg transition"
-        >
-            Create account
-        </button>
-
-    </form>
-
-    <p class="text-sm text-slate-500 mt-6 text-center">
-        Already have an account?
-        <a href="login.html" class="text-indigo-600 font-medium">
-            Log in
-        </a>
-    </p>
+    <footer class="w-full">
+        <p class="text-center text-xs text-slate-500 pb-6 px-5">
+            This platform is an educational/research tool and does not provide a medical diagnosis.
+        </p>
+    </footer>
 
 </div>
 
@@ -144,13 +157,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const toggleBtn = document.getElementById("togglePassword");
 
     toggleBtn.addEventListener("click", function () {
-
         const hidden = passwordInput.type === "password";
-
         passwordInput.type = hidden ? "text" : "password";
-
-        document.getElementById("eyeIcon").textContent =
-            hidden ? "Hide" : "Show";
+        document.getElementById("eyeIcon").textContent = hidden ? "Hide" : "Show";
     });
 
     form.addEventListener("submit", async function (e) {
@@ -165,10 +174,8 @@ document.addEventListener("DOMContentLoaded", function () {
             full_name: document.getElementById("full_name").value.trim(),
             email: document.getElementById("email").value.trim(),
             password: passwordInput.value,
-            date_of_birth:
-                document.getElementById("date_of_birth").value || null,
-            gender:
-                document.getElementById("gender").value || null
+            date_of_birth: document.getElementById("date_of_birth").value || null,
+            gender: document.getElementById("gender").value || null
         };
 
         try {
@@ -177,17 +184,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 typeof window.registerUser !== "function" ||
                 typeof window.loginUser !== "function"
             ) {
-                throw new Error(
-                    "Authentication script failed to load. Check api.js path."
-                );
+                throw new Error("Authentication script failed to load. Check api.js path.");
             }
 
             await window.registerUser(payload);
 
-            await window.loginUser(
-                payload.email,
-                payload.password
-            );
+            // Registration does not return a token — log in immediately so the
+            // user lands on the dashboard already authenticated.
+            await window.loginUser(payload.email, payload.password);
 
             window.location.href = "dashboard.html";
 
